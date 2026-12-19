@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>平成知新館 ｜ 京都国立博物館　建築ビューア</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="museum" tabindex="0" aria-label="平成知新館の3Dビュー"></canvas>
+<section id="loading"><h1>平成知新館</h1><div id="track"><i></i></div><output role="status">館内を読み込み中</output><button hidden id="reload">再読み込み</button></section>
+<div id="ui" hidden>
+<header>
+<nav><button id="settings" title="描画設定" aria-label="描画設定" data-icon="sliders"></button><button id="help" title="操作方法" aria-label="操作方法" data-icon="help"></button><button id="full" title="全画面" aria-label="全画面" data-icon="full"></button></nav></header>
+<aside id="options" hidden><div class="head"><h2>描画設定</h2><button data-icon="close" aria-label="閉じる" class="close"></button></div>
+<div id="sliders"></div>
+<div class="row"><label for="res">描画解像度</label><select id="res"><option value=".60">軽量</option><option value=".82">標準</option><option value="1" selected>高精細</option></select></div>
+<div class="subrow"><span>Three.js r169 · WebGL 2</span><button id="defaults">初期値に戻す</button></div></aside>
+<aside id="instructions" hidden><div class="head"><h2>操作方法</h2><button class="close" data-icon="close" aria-label="閉じる"></button></div>
+<dl>
+<dt>ドラッグ / 矢印キー</dt><dd>見回す</dd>
+<dt>W A S D</dt><dd>前後左右に移動</dd>
+<dt>Q / E</dt><dd>目線を下げる / 上げる</dd>
+<dt>Shift ＋ 移動</dt><dd>速く移動</dd>
+<dt>ホイール</dt><dd>ズーム</dd>
+<dt>1 ～ 4</dt><dd>視点を選ぶ</dd>
+<dt>［ / ］</dt><dd>前 / 次の視点</dd>
+<dt>R</dt><dd>元の視点に戻る</dd>
+<dt>H</dt><dd>操作パネルを隠す</dd>
+</dl>
+<p>壁や展示ケースを避け、通路に沿って歩きます。階段はそのまま上り下りできます。R で選択中の視点に戻れます。</p>
+<p>エレベーターは扉が開いたらかごの奥まで進み、降りる階で扉の外に出てください。出入口に立つと扉は閉まりません。</p>
+</aside>
+<aside id="places" hidden><div class="head"><h2>視点を選ぶ</h2><button class="close" data-icon="close" aria-label="閉じる"></button></div>
+<div id="list"></div></aside>
+<footer>
+<div id="liftState" hidden></div>
+<div id="guide"><span><kbd>W A S D</kbd> 移動</span><span><kbd>ドラッグ</kbd> 見回す</span><span><kbd>1 – 4</kbd> 視点</span></div>
+<div class="picker"><button id="prev" aria-label="前の視点" title="前の視点" data-icon="left"></button><button id="select" aria-label="視点を選ぶ"><span class="number" id="number"></span><span id="place"></span><span id="floor"></span><span data-icon="up"></span></button><button id="next" aria-label="次の視点" title="次の視点" data-icon="right"></button></div>
+<div id="right"><button id="reset" title="元の視点に戻る (R)" aria-label="元の視点に戻る" data-icon="reset"></button><button id="hide" title="操作パネルを隠す (H)" aria-label="操作パネルを隠す" data-icon="eye"></button></div>
+</footer>
+</div>
+<button hidden id="show" data-icon="eye" aria-label="操作パネルを表示"></button>
+<script type="module" src="viewer.js"></script></body></html>
