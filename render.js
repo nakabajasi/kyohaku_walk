@@ -137,7 +137,10 @@ export async function build(canvas,progress){
   sun.lookAt(target);sun.updateMatrixWorld();
   const uniforms={atlas:val(surfaceAtlas()),lights:val(light),sunMatrix:val(new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)),
     sunDepth:val(shadow.depthTexture),grain:val(1),sizing:val(1),exposure:val(1)};
+  uniforms.footA=val(new T.Vector4(0,0,0,0));uniforms.footB=val(new T.Vector4(0,0,0,0));
+  uniforms.bodyAO=val(new T.Vector4(0,0,0,0));
   const {scene,walk,movers}=readScene(buf,uniforms);
+  const museum=scene.children.slice();
   progress('光と影を準備中',77);await waitPaint();
   for(const m of scene.children) m.visible=!m.material.transparent&&!m.offset;
   scene.overrideMaterial=new T.MeshDepthMaterial({side:T.DoubleSide});
@@ -168,7 +171,7 @@ export async function build(canvas,progress){
   // Moving meshes use the same translations as the collision shapes. Test
   // both bounds so an object leaving the frustum also clears the last frame.
   function syncMotion(){
-    walk.visibility();
+    walk.visibility(camera.position);
     let visible=false;
     for(const m of movers){
       const {x,y}=m.offset;
@@ -183,7 +186,7 @@ export async function build(canvas,progress){
   function draw(cfg){
     uniforms.exposure.value=cfg.exposure;uniforms.grain.value=cfg.grain;uniforms.sizing.value=cfg.sizing;
     camera.updateMatrixWorld();frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    for(const m of scene.children)m.visible=frustum.intersectsBox(m.bounds);
+    for(const m of museum)m.visible=frustum.intersectsBox(m.bounds);
     renderer.setRenderTarget(world);renderer.render(scene,camera);
     if(cfg.ao>0){
       ao.material.uniforms.radius.value=cfg.radius;ao.material.uniforms.fy.value=camera.projectionMatrix.elements[5];
@@ -193,6 +196,6 @@ export async function build(canvas,progress){
     renderer.setRenderTarget(null);renderer.render(final,qcam);
     if(shaderError)throw Error(shaderError);
   }
-  return {camera,draw,resize,scene,walk,syncMotion};
+  return {camera,draw,resize,scene,walk,syncMotion,uniforms};
 }
 export function waitPaint(){return new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))}

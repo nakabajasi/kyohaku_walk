@@ -45,8 +45,12 @@ varying vec3 pos,litPos; varying vec2 st;
 uniform sampler2D atlas, lights, sunDepth;
 uniform mat4 sunMatrix;
 uniform vec3 tint;
+uniform vec4 bodyAO,footA,footB;
 uniform float rough,metal,kind,opacity,glow,grain,sizing,rotateUV,exposure;
 uniform vec2 repeatXY;
+float contact(vec4 source,vec3 delta,vec3 falloff) {
+  return source.w*exp(-dot(delta*delta,falloff));
+}
 vec3 probe(vec3 p,float k) {
   vec2 tile=vec2(mod(k,8.),floor(k*.125));
   vec2 u=clamp(p.xy,vec2(0.),vec2(319.,127.));
@@ -119,6 +123,16 @@ void main(){
   vec3 f0=mix(vec3(.035),base,metal);
   vec3 spec=mix(f0,vec3(.26+.7*metal),edge)*(1.-.77*r);
   vec3 lit=base*(1.-.84*metal)*irradiance+ref*spec+base*glow;
+  // Project the pilot's contact shadow on actual receiver surfaces. Using
+  // world position keeps it attached to steps, glass borders and lift floors.
+  vec3 fromBody=pos-bodyAO.xyz;
+  if(bodyAO.w>0. && N.y>.42 && dot(fromBody,fromBody)<.95 && opacity>.99){
+    float o=.26*contact(bodyAO,fromBody,vec3(7.5,16.,7.5));
+    vec3 ellipsoid=vec3(69.,130.,69.);
+    o+=.61*contact(footA,pos-footA.xyz,ellipsoid);
+    o+=.61*contact(footB,pos-footB.xyz,ellipsoid);
+    lit*=1.-min(.86,o);
+  }
   float a=1.;
   if(opacity<1.){
     a=clamp(opacity*.43+edge*.32+.025*window,.04,.48);
