@@ -1,5 +1,5 @@
 import {locate,levelName} from './guide.js';
-import {createFloorMap} from './floor-map.js?v=3.9.09';
+import {createFloorMap} from './floor-map.js?v=3.9.10';
 import {makePilot} from './pilot.js';
 import {shellPalette} from './robot.js';
 import {build,waitPaint} from './render.js';
@@ -40,17 +40,11 @@ function releaseStick(){
   $('stick').classList.remove('running');
   $('knob').style.transform='';
 }
-const floorMap=createFloorMap($('mapToggle'),$('mapShade'));
+const floorMap=createFloorMap($('mapToggle'));
 const mapKey='heisei.floorMap.visible';
-function initialMapVisibility(){
-  try{
-    const saved=localStorage.getItem(mapKey);
-    if(saved==='on'||saved==='off')return saved==='on';
-  }catch{}
-  // Choose the initial state only once. Rotating the phone must not reset it.
-  return !window.matchMedia?.('(pointer:coarse) and (max-width:540px), (pointer:coarse) and (max-height:540px)').matches;
-}
-let mapVisible=initialMapVisibility();
+const MAP_HIDDEN=0,MAP_TOP=1,MAP_MAX=2;
+let mapState=MAP_HIDDEN;
+try{if(localStorage.getItem(mapKey)==='on')mapState=MAP_TOP}catch{}
 const START_VIEW=2; // 1F entrance hall, numbered independently of the initial view.
 let views,engine,pilot,index=START_VIEW-1,drag=null,dirty=true,lastTime=null,zoom=1;
 const progress=(msg,p)=>{document.querySelector('#loading output').textContent=msg;document.querySelector('#track i').style.width=p+'%'};
@@ -90,9 +84,11 @@ function projection(){
   cam.updateProjectionMatrix();dirty=true;
 }
 function resize(){engine.resize(cfg.scale);projection()}
+const sidePanels=[['options','settings'],['places','select'],['instructions','help'],['colors','paint']];
+const panelOpen=()=>sidePanels.some(([id])=>!$(id).hidden);
 function panels(which){
-  if(floorMap.wide)showMap(false);
-  for(const [id,btn] of [['options','settings'],['places','select'],['instructions','help'],['colors','paint']]){
+  if(mapState===MAP_MAX)setMapState(MAP_TOP);
+  for(const [id,btn] of sidePanels){
     const open=id===which&&$(id).hidden;$(id).hidden=!open;
     $(btn).classList.toggle('on',open);$(btn).setAttribute('aria-expanded',String(open));
     if(open&&id==='places')$('list').querySelector('.active')?.scrollIntoView({block:'nearest'});
@@ -144,7 +140,10 @@ function viewFromHash(){
   const n=Number(location.hash.slice(1));
   return Number.isInteger(n)&&n>=1&&n<=views.length?n-1:START_VIEW-1;
 }
-function toggle(){releaseStick();panels();$('ui').hidden=!$('ui').hidden;$('show').hidden=!$('ui').hidden}
+function toggle(){
+  if(mapState===MAP_MAX){setMapState(MAP_TOP);return}
+  releaseStick();panels();$('ui').hidden=!$('ui').hidden;$('show').hidden=!$('ui').hidden;
+}
 function setMode(third){
   releaseKeys();releaseStick();drag=null;
   pilot.mode(third);projection();pilot.updateCamera(0,true);pilot.pose(0);
@@ -157,37 +156,48 @@ function requestJump(){
   if(engine.walk.jump()){captureDirection();airX=airZ=0;dirty=true}
 }
 function syncMapControls(){
-  const shown=mapVisible||floorMap.wide;
-  const panel=$('mapPanel'),button=$('mapVisibility');
+  const shown=mapState!==MAP_HIDDEN,large=mapState===MAP_MAX;
+  const panel=$('mapPanel'),button=$('mapVisibility'),close=$('mapClose'),map=$('mapToggle');
+  const back=large?'上端に戻す':'地図を隠す';
   panel.hidden=!shown;
-  panel.classList.toggle('expanded',floorMap.wide);
+  panel.classList.toggle('expanded',large);
+  $('mapShade').hidden=!large;
+  map.setAttribute('aria-expanded',String(large));
+  map.title=large?'地図を上端に戻す（M / Esc）':'地図を最大化（M）';
+  close.title=large?'地図を上端に戻す':'地図を隠す';
+  close.setAttribute('aria-label',close.title);
   button.setAttribute('aria-expanded',String(shown));
-  button.textContent=shown?'地図を隠す':'地図を表示';
+  button.textContent=shown?back:'MAP';
+  button.title=shown?close.title:'MAP（地図を上端に表示）';
+  button.setAttribute('aria-label',button.title);
 }
-function setMapVisible(visible){
-  // Closing an enlarged map with × dismisses the corner map and shade as well.
-  floorMap.expand(false);
-  panels();
-  mapVisible=visible;
-  try{localStorage.setItem(mapKey,visible?'on':'off')}catch{}
+function setMapState(next){
+  // All inputs must pass through the top map in both directions.
+  if(Math.abs(next-mapState)!==1)return;
+  if(next===MAP_MAX){releaseStick();drag=null}
+  if(next===MAP_HIDDEN||mapState===MAP_HIDDEN){
+    try{localStorage.setItem(mapKey,next===MAP_HIDDEN?'off':'on')}catch{}
+  }
+  mapState=next;
   syncMapControls();
   updateGuide();
   canvas.focus({preventScroll:true});
 }
-function showMap(large){
-  if(large){
-    panels();releaseStick();drag=null;
-    $('ui').hidden=false;$('show').hidden=true;
-  }
-  floorMap.expand(large);syncMapControls();updateGuide();
-  canvas.focus({preventScroll:true});
+function mapBack(){
+  setMapState(mapState===MAP_MAX?MAP_TOP:MAP_HIDDEN);
+}
+function toggleMapSize(){
+  if(mapState===MAP_MAX){mapBack();return}
+  const showTop=mapState===MAP_HIDDEN||$('ui').hidden||panelOpen();
+  if($('ui').hidden)toggle();else panels();
+  setMapState(showTop?MAP_TOP:MAP_MAX);
 }
 function controls(){
   syncMapControls();
-  $('mapVisibility').onclick=()=>setMapVisible(!(mapVisible||floorMap.wide));
-  $('mapClose').onclick=()=>setMapVisible(false);
-  $('mapToggle').onclick=()=>showMap(!floorMap.wide);
-  $('mapShade').onclick=()=>showMap(false);
+  $('mapVisibility').onclick=()=>mapState===MAP_HIDDEN?toggleMapSize():mapBack();
+  $('mapClose').onclick=mapBack;
+  $('mapToggle').onclick=toggleMapSize;
+  $('mapShade').onclick=()=>{if(mapState===MAP_MAX)mapBack()};
   if(innerHeight<=510){
     $('description').hidden=true;
     $('summary').setAttribute('aria-expanded','false');
@@ -267,7 +277,11 @@ function controls(){
       if(!e.repeat)requestJump();
       return;
     }
-    if(e.code==='Escape'){if($('ui').hidden)toggle();else panels();canvas.focus();return}
+    if(e.code==='Escape'){
+      if(e.repeat)return;
+      if($('ui').hidden)toggle();else if(panelOpen())panels();else mapBack();
+      canvas.focus();return;
+    }
     if(e.target.matches('input,select')&&e.code.startsWith('Arrow'))return;
     if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.code))e.preventDefault();
     if(/^(?:Arrow(?:Left|Right|Up|Down)|Key[WASDQE]|Shift(?:Left|Right))$/.test(e.code))keys.add(e.code);
@@ -275,7 +289,7 @@ function controls(){
     if(engine.walk.airborne&&/^Key[WASD]$/.test(e.code))captureDirection();
     const digit=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
     if(digit){goToView(Number(digit[1])-1);return}
-    if(e.code==='KeyM')showMap(!floorMap.wide);
+    if(e.code==='KeyM')toggleMapSize();
     if(e.code==='KeyV')setMode(!pilot.third);
     if(e.code==='KeyC'&&pilot.third)panels('colors');
     if(e.code==='KeyF'&&pilot.third){pilot.front();dirty=true}
@@ -301,7 +315,7 @@ function updateGuide(immediate=false){
   // debounced guide returns. Use the walker, not the orbiting camera.
   const stable=immediate||walk.riding||lastTime-firstSeen>=90;
   const shown=stable||!currentArea||level!==currentLevel?area:currentArea;
-  if(mapVisible||floorMap.wide)floorMap.update(p,pilot.yaw,walk.guideFloor,shown.name);
+  if(mapState!==MAP_HIDDEN)floorMap.update(p,pilot.yaw,walk.guideFloor,shown.name,mapState===MAP_MAX);
   if(!immediate&&area===currentArea&&level===currentLevel)return;
   // Ignore rapid boundary crossings when running, but always settle after a stop.
   if(!stable)return;

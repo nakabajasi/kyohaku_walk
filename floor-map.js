@@ -132,16 +132,16 @@ function artwork(key,wide,expanded,labelsAt){
 
 // Rebuild the paths only on a floor or layout change. Normal walking and
 // looking around need a single transform, even inside the same room.
-export function createFloorMap(button,shade){
-  let wide=false,key='',place='',prev='',marker,name,layout,detailed;
+export function createFloorMap(button){
+  let key='',place='',prev='',marker,name,layout,detailed,wasExpanded;
   const labels=[];
-  function update(p,yaw,height,area){
+  function update(p,yaw,height,area,expanded){
     const next=levelName(height);
-    const detail=wide&&innerWidth>=560;
-    if(next!==key||detail!==detailed){
-      key=next;detailed=detail;layout=frame(key,detail);
+    const detail=expanded&&innerWidth>=560;
+    if(next!==key||detail!==detailed||expanded!==wasExpanded){
+      key=next;detailed=detail;wasExpanded=expanded;layout=frame(key,detail);
       labels.length=0;
-      button.innerHTML=artwork(key,detail,wide,labels);
+      button.innerHTML=artwork(key,detail,expanded,labels);
       for(const item of labels)item.node=document.getElementById(item.id);
       marker=document.getElementById('mapMarker');
       name=document.getElementById('mapName');
@@ -149,7 +149,7 @@ export function createFloorMap(button,shade){
     }
     if(place!==area){
       place=area;name.textContent=area;
-      button.setAttribute('aria-label',`現在地 ${key} ${area}　フロアマップを${wide?'縮小':'拡大'}`);
+      button.setAttribute('aria-label',`現在地 ${key} ${area}　地図を${expanded?'上端に戻す':'最大化'}`);
     }
     const {x,y,s}=layout;
     const px=num(x+p.x*s),py=num(y+p.z*s);
@@ -165,12 +165,5 @@ export function createFloorMap(button,shade){
       }
     }
   }
-  function expand(value){
-    if(value===wide)return;
-    wide=value;key='';
-    shade.hidden=!wide;
-    button.setAttribute('aria-expanded',String(wide));
-    button.title=wide?'元の表示に戻る（M / Esc）':'フロアマップを拡大（M）';
-  }
-  return {update,expand,get wide(){return wide}};
+  return {update};
 }

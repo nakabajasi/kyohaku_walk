@@ -172,12 +172,13 @@ header{gap:12px}
  #paint{font-size:0;gap:0;padding-inline:3px}
 }
 
-/* Reserve one direct map action, even above the enlarged map's backdrop. */
+/* Keep the header action reachable above the backdrop. */
 #mapVisibility{
-  position:relative;flex:none;padding-inline:8px;font-size:13px;font-weight:600;
+  position:relative;flex:none;min-width:44px;padding-inline:8px;font-size:13px;font-weight:600;
   white-space:nowrap;touch-action:manipulation;pointer-events:auto;
-  color:var(--red);background:#f1e8df;
+  color:var(--red);background:transparent;
 }
+#mapVisibility[aria-expanded=false]{letter-spacing:.04em}
 #mapVisibility::before{content:"";position:absolute;inset:-4px 0}
 #mapVisibility[aria-expanded=true]{background:var(--red);color:#fffaf2}
 #mapShade:not([hidden]) ~ header #mapVisibility{z-index:10;box-shadow:0 0 0 4px var(--paper)}
@@ -198,8 +199,8 @@ header{gap:12px}
   #paint{font-size:0;gap:0}
 }
 @media(max-width:359px){
-  #modes button{padding-inline:5px}
-  #mapVisibility{width:40px;white-space:normal;padding-inline:2px;font-size:11px;line-height:14px}
+  #modes button{padding-inline:4px}
+  #mapVisibility[aria-expanded=true]{width:44px;white-space:normal;padding-inline:2px;font-size:11px;line-height:14px}
 }
 
 /* The map and the scrollable room notes share one column. */
