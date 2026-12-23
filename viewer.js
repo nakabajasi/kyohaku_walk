@@ -1,5 +1,5 @@
 import {locate,levelName} from './guide.js';
-import {createFloorMap} from './floor-map.js?v=3.9.08';
+import {createFloorMap} from './floor-map.js?v=3.9.09';
 import {makePilot} from './pilot.js';
 import {shellPalette} from './robot.js';
 import {build,waitPaint} from './render.js';
@@ -41,7 +41,16 @@ function releaseStick(){
   $('knob').style.transform='';
 }
 const floorMap=createFloorMap($('mapToggle'),$('mapShade'));
-let mapVisible=true;
+const mapKey='heisei.floorMap.visible';
+function initialMapVisibility(){
+  try{
+    const saved=localStorage.getItem(mapKey);
+    if(saved==='on'||saved==='off')return saved==='on';
+  }catch{}
+  // Choose the initial state only once. Rotating the phone must not reset it.
+  return !window.matchMedia?.('(pointer:coarse) and (max-width:540px), (pointer:coarse) and (max-height:540px)').matches;
+}
+let mapVisible=initialMapVisibility();
 const START_VIEW=2; // 1F entrance hall, numbered independently of the initial view.
 let views,engine,pilot,index=START_VIEW-1,drag=null,dirty=true,lastTime=null,zoom=1;
 const progress=(msg,p)=>{document.querySelector('#loading output').textContent=msg;document.querySelector('#track i').style.width=p+'%'};
@@ -147,29 +156,36 @@ function setMode(third){
 function requestJump(){
   if(engine.walk.jump()){captureDirection();airX=airZ=0;dirty=true}
 }
-function refreshMap(){
-  // The enlarged map can be viewed temporarily while the corner map is off.
-  $('mapToggle').hidden=!mapVisible&&!floorMap.wide;
+function syncMapControls(){
+  const shown=mapVisible||floorMap.wide;
+  const panel=$('mapPanel'),button=$('mapVisibility');
+  panel.hidden=!shown;
+  panel.classList.toggle('expanded',floorMap.wide);
+  button.setAttribute('aria-expanded',String(shown));
+  button.textContent=shown?'地図を隠す':'地図を表示';
+}
+function setMapVisible(visible){
+  // Closing an enlarged map with × dismisses the corner map and shade as well.
+  floorMap.expand(false);
+  panels();
+  mapVisible=visible;
+  try{localStorage.setItem(mapKey,visible?'on':'off')}catch{}
+  syncMapControls();
   updateGuide();
+  canvas.focus({preventScroll:true});
 }
 function showMap(large){
   if(large){
     panels();releaseStick();drag=null;
     $('ui').hidden=false;$('show').hidden=true;
   }
-  floorMap.expand(large);refreshMap();
+  floorMap.expand(large);syncMapControls();updateGuide();
   canvas.focus({preventScroll:true});
 }
 function controls(){
-  const mapSwitch=$('mapVisibility');
-  mapSwitch.onclick=()=>{
-    panels();
-    mapVisible=!mapVisible;
-    mapSwitch.setAttribute('aria-checked',String(mapVisible));
-    mapSwitch.title=mapVisible?'地図を隠す':'地図を表示';
-    refreshMap();
-    if(!mapSwitch.matches(':focus-visible'))canvas.focus({preventScroll:true});
-  };
+  syncMapControls();
+  $('mapVisibility').onclick=()=>setMapVisible(!(mapVisible||floorMap.wide));
+  $('mapClose').onclick=()=>setMapVisible(false);
   $('mapToggle').onclick=()=>showMap(!floorMap.wide);
   $('mapShade').onclick=()=>showMap(false);
   if(innerHeight<=510){
@@ -285,7 +301,7 @@ function updateGuide(immediate=false){
   // debounced guide returns. Use the walker, not the orbiting camera.
   const stable=immediate||walk.riding||lastTime-firstSeen>=90;
   const shown=stable||!currentArea||level!==currentLevel?area:currentArea;
-  floorMap.update(p,pilot.yaw,walk.guideFloor,shown.name);
+  if(mapVisible||floorMap.wide)floorMap.update(p,pilot.yaw,walk.guideFloor,shown.name);
   if(!immediate&&area===currentArea&&level===currentLevel)return;
   // Ignore rapid boundary crossings when running, but always settle after a stop.
   if(!stable)return;

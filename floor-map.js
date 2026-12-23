@@ -96,7 +96,7 @@ function artwork(key,wide,expanded,labelsAt){
   const {w,h,s,x,y}=frame(key,wide),p=plans[key],f=maps[key];
   const mid=wide?28:18,bw=wide?48:34,bh=wide?30:22,pad=wide?21:11;
   const sw=(wide?1.65:1.06)/s;
-  const heading=expanded?'M-6 -6L6 6M-6 6L6 -6':'M-7 1V7H-1M7 -1V-7H1M-7 7L7 -7';
+  const heading=expanded?'M-8 2H-2V8M8 -2H2V-8M-8 8L-2 2M8 -8L2 -2':'M-7 1V7H-1M7 -1V-7H1M-7 7L7 -7';
   let labels='';
   for(const [a,b,small,large] of f.labels){
     const name=wide&&large?large:small;
@@ -113,11 +113,11 @@ function artwork(key,wide,expanded,labelsAt){
     ${box(pad,mid-bh/2,pad+bw,mid+bh/2,'#923c2a','rx="4"')}
     <g font-family="Georgia,serif">${label(pad+bw/2,mid,key,wide?20:14,'#fffaf2',700)}</g>
     <text id="mapName" x="${pad+bw+(wide?15:10)}" y="${mid+(wide?6:4.5)}" fill="#302b25" font-size="${wide?19:13}" font-weight="600"></text>
-    <g transform="translate(${w-(wide?92:64)} ${mid})" fill="#544c40">
+    <g transform="translate(${w-(wide?146:108)} ${mid})" fill="#544c40">
       ${label(-11,0,'N',wide?13:10,ink,700)}<path d="M1 -9L6 7 1 4 -4 7Z"/>
     </g>
     <path d="M${pad} ${2*mid}H${w-pad}" stroke="#d9d4ca" stroke-width="1"/>
-    <path transform="translate(${w-(wide?32:21)} ${mid}) scale(${wide?1.42:1})" d="${heading}" stroke="#655e53" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path transform="translate(${w-(wide?86:68)} ${mid}) scale(${wide?1.42:1})" d="${heading}" stroke="#655e53" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     <g transform="translate(${x} ${y}) scale(${s})">
       <path fill="${floor}" fill-rule="evenodd" d="${p.floor}"/>
       ${f.rooms.map(([a,b,c,d,col])=>box(a,b,c,d,col||gallery)).join('')}
@@ -136,7 +136,6 @@ export function createFloorMap(button,shade){
   let wide=false,key='',place='',prev='',marker,name,layout,detailed;
   const labels=[];
   function update(p,yaw,height,area){
-    if(button.hidden)return;
     const next=levelName(height);
     const detail=wide&&innerWidth>=560;
     if(next!==key||detail!==detailed){
@@ -171,7 +170,7 @@ export function createFloorMap(button,shade){
     wide=value;key='';
     shade.hidden=!wide;
     button.setAttribute('aria-expanded',String(wide));
-    button.title=wide?'地図を閉じる（M / Esc）':'フロアマップを拡大（M）';
+    button.title=wide?'元の表示に戻る（M / Esc）':'フロアマップを拡大（M）';
   }
   return {update,expand,get wide(){return wide}};
 }
