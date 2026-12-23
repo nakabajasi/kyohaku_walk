@@ -1,4 +1,5 @@
 import {locate,levelName} from './guide.js';
+import {createFloorMap} from './floor-map.js';
 import {makePilot} from './pilot.js';
 import {shellPalette} from './robot.js';
 import {build,waitPaint} from './render.js';
@@ -39,6 +40,7 @@ function releaseStick(){
   $('stick').classList.remove('running');
   $('knob').style.transform='';
 }
+const floorMap=createFloorMap($('mapToggle'),$('mapShade'));
 const START_VIEW=2; // 1F entrance hall, numbered independently of the initial view.
 let views,engine,pilot,index=START_VIEW-1,drag=null,dirty=true,lastTime=null,zoom=1;
 const progress=(msg,p)=>{document.querySelector('#loading output').textContent=msg;document.querySelector('#track i').style.width=p+'%'};
@@ -79,6 +81,7 @@ function projection(){
 }
 function resize(){engine.resize(cfg.scale);projection()}
 function panels(which){
+  if(floorMap.wide)showMap(false);
   for(const [id,btn] of [['options','settings'],['places','select'],['instructions','help'],['colors','paint']]){
     const open=id===which&&$(id).hidden;$(id).hidden=!open;
     $(btn).classList.toggle('on',open);$(btn).setAttribute('aria-expanded',String(open));
@@ -137,15 +140,27 @@ function setMode(third){
   pilot.mode(third);projection();pilot.updateCamera(0,true);pilot.pose(0);
   $('robotMode').setAttribute('aria-pressed',String(third));
   $('eyeMode').setAttribute('aria-pressed',String(!third));
-  $('stick').hidden=!third;
   $('paint').hidden=!third;
-  document.body.classList.toggle('third',third);
   panels();canvas.focus({preventScroll:true});dirty=true;
 }
 function requestJump(){
   if(engine.walk.jump()){captureDirection();airX=airZ=0;dirty=true}
 }
+function showMap(large){
+  if(large){
+    panels();releaseStick();drag=null;
+    $('ui').hidden=false;$('show').hidden=true;
+  }
+  floorMap.expand(large);updateGuide();
+  canvas.focus({preventScroll:true});
+}
 function controls(){
+  $('mapToggle').onclick=()=>showMap(!floorMap.wide);
+  $('mapShade').onclick=()=>showMap(false);
+  if(innerHeight<=510){
+    $('description').hidden=true;
+    $('summary').setAttribute('aria-expanded','false');
+  }
   colorPicker();
   $('jump').onclick=()=>{requestJump();canvas.focus({preventScroll:true})};
   $('eyeMode').onclick=()=>setMode(false);$('robotMode').onclick=()=>setMode(true);
@@ -229,6 +244,7 @@ function controls(){
     if(engine.walk.airborne&&/^Key[WASD]$/.test(e.code))captureDirection();
     const digit=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
     if(digit){goToView(Number(digit[1])-1);return}
+    if(e.code==='KeyM')showMap(!floorMap.wide);
     if(e.code==='KeyV')setMode(!pilot.third);
     if(e.code==='KeyC'&&pilot.third)panels('colors');
     if(e.code==='KeyF'&&pilot.third){pilot.front();dirty=true}
@@ -250,9 +266,14 @@ function updateGuide(immediate=false){
   const area=locate(p.x,p.z,walk.guideFloor,walk.riding!==null);
   const level=area.code||levelName(walk.guideFloor);
   if(area!==candidate){candidate=area;firstSeen=lastTime}
+  // Position and heading update even between room changes, before the
+  // debounced guide returns. Use the walker, not the orbiting camera.
+  const stable=immediate||walk.riding||lastTime-firstSeen>=90;
+  const shown=stable||!currentArea||level!==currentLevel?area:currentArea;
+  floorMap.update(p,pilot.yaw,walk.guideFloor,shown.name);
   if(!immediate&&area===currentArea&&level===currentLevel)return;
   // Ignore rapid boundary crossings when running, but always settle after a stop.
-  if(!immediate&&!walk.riding&&lastTime-firstSeen<90)return;
+  if(!stable)return;
   currentArea=area;currentLevel=level;
   $('place').textContent=area.name;
   $('floor').textContent=level;
@@ -262,7 +283,8 @@ function updateGuide(immediate=false){
   $('select').setAttribute('aria-label','現在地 '+level+' '+area.name+'　視点を選ぶ');
   $('roomGuide').hidden=!area.text;
   $('roomGuide').scrollTop=0;
-  $('roomName').textContent=area.name;
+  $('roomName').textContent='展示解説';
+  $('summary').setAttribute('aria-label',area.name+'の展示解説');
   $('roomCode').textContent=area.code;
   $('description').textContent=area.text;
   $('sectionLabel').textContent=area.group;
@@ -290,7 +312,7 @@ function update(time){
       x=jumpX;z=jumpZ;tapped=true;
     }
     jumpX=jumpZ=0;
-    if(pilot.third&&stick.id!==null&&!x&&!z){
+    if(stick.id!==null&&!x&&!z){
       x=stick.x;z=stick.z;
       sprint=sprint||stick.running;
       amount=T.MathUtils.clamp((Math.hypot(x,z)-.11)/.89,0,1);

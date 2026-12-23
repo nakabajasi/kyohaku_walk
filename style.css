@@ -72,9 +72,9 @@ aside{max-height:calc(100% - 162px);padding:14px 18px}#options,#instructions{z-i
 #locPin{color:var(--red);width:1.75em;border-right:1px solid var(--rule);flex:none}
 #locPin svg{width:17px;height:20px}
 #roomGuide{
-  position:absolute;top:var(--pad);left:var(--pad);width:min(344px,calc(100vw - 2 * var(--pad)));
+  width:100%;min-height:0;
   background:var(--paper);border-radius:6px;box-shadow:0 3px 22px #1e140d20,0 0 0 1px #443c2e12;
-  max-height:calc(100% - 152px);overflow:auto;pointer-events:auto;scrollbar-width:thin;
+  overflow:auto;pointer-events:auto;scrollbar-width:thin;overscroll-behavior:contain;
 }
 #summary{width:100%;padding:15px 18px;gap:13px;justify-content:flex-start;border-radius:6px}
 #summary span:last-child{margin-left:auto;color:#6b6257}
@@ -87,11 +87,11 @@ aside{max-height:calc(100% - 162px);padding:14px 18px}#options,#instructions{z-i
 #summary[aria-expanded=false]+#sectionLabel{display:none}
 .source{font-size:11px;border-top:1px solid var(--rule);padding-top:10px}
 @media(max-width:760px){
- #roomGuide{top:calc(var(--pad) + 54px);max-height:min(38vh,calc(100% - 200px))}
+ #roomGuide{max-height:32vh}
  #summary{padding:11px 14px}#summary strong{font-size:17px}
  #description{margin-inline:14px;font-size:13px;line-height:1.75;padding:9px 0 13px}
  #sectionLabel{padding-left:14px}
- #ui:has(aside:not([hidden])) #roomGuide{display:none}
+ #ui:has(aside:not([hidden])) #guideStack{display:none}
  #ui:has(#places:not([hidden])) #right{visibility:hidden}
 }
 @media(max-width:470px){
@@ -100,8 +100,7 @@ aside{max-height:calc(100% - 162px);padding:14px 18px}#options,#instructions{z-i
  #locPin{width:21px}#locPin svg{width:14px}
 }
 @media(max-height:510px){
- #roomGuide{top:var(--pad);max-height:calc(100% - 122px);width:min(344px,calc(100% - 188px))}
- #ui:has(aside:not([hidden])) #roomGuide{display:none}
+ #ui:has(aside:not([hidden])) #guideStack{display:none}
 }
 
 /* Camera selector and two-finger controls */
@@ -137,12 +136,7 @@ header{gap:12px}
  #modes button{padding-inline:7px}
 }
 @media(max-height:510px){
- #roomGuide{width:min(320px,calc(100% - 402px))}
  #stick{width:82px;bottom:calc(var(--pad) + 60px)}
- #roomGuide:has(#summary[aria-expanded=true]){max-height:calc(100% - 160px)}
-}
-@media(max-height:510px) and (max-width:645px){
- #roomGuide{top:calc(var(--pad) + 52px);width:calc(100% - 2 * var(--pad));max-height:calc(100% - 160px)}
 }
 
 /* Shell finish selector */
@@ -158,9 +152,6 @@ header{gap:12px}
 #swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px #443d35,inset 0 0 0 1px #18120826}
 #swatches button[aria-pressed=true]::after{content:"";width:12px;height:6px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
 #swatches button:focus-visible{outline:2px solid var(--red);outline-offset:4px}
-@media(max-width:830px) and (min-width:761px){
- #roomGuide{width:calc(100% - 2 * var(--pad) - 430px)}
-}
 @media(max-width:650px){
  #paint{padding-inline:6px;font-size:12px;gap:4px}
  #swatch{width:15px;height:15px}
@@ -179,4 +170,57 @@ header{gap:12px}
 }
 @media(max-width:345px){
  #paint{font-size:0;gap:0;padding-inline:3px}
+}
+
+/* The map and the scrollable room notes share one column. */
+#guideStack{
+  --offset:0px;--reserve:90px;
+  position:absolute;left:var(--pad);top:calc(var(--pad) + var(--offset));
+  width:clamp(268px,23.6vw,330px);
+  max-height:calc(100% - 2 * var(--pad) - var(--offset) - var(--reserve));
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+}
+#mapToggle{
+  width:100%;aspect-ratio:320/182;flex:none;display:block;border-radius:7px;
+  box-shadow:0 3px 22px #1e140d24,0 0 0 1px #443c2e1c;
+  line-height:0;touch-action:manipulation;cursor:zoom-in;pointer-events:auto;
+}
+#mapToggle svg{display:block;width:100%;height:100%;pointer-events:none}
+#mapToggle:hover{box-shadow:0 3px 22px #1e140d30,0 0 0 1px #923c2a77}
+#mapToggle:focus-visible{outline-offset:3px}
+#mapShade{position:absolute;inset:0;background:#1c171178;z-index:8;pointer-events:auto;cursor:zoom-out}
+#mapToggle[aria-expanded=true]{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(1020px,calc(100vw - 24px),calc(180vh - 40px));
+  aspect-ratio:800/428;z-index:9;cursor:zoom-out;box-shadow:0 10px 64px #17110c59;
+}
+#mapToggle[aria-expanded=true]+#roomGuide{display:none}
+@media(max-width:760px) and (min-height:511px){
+  #guideStack{--offset:56px;width:min(264px,69vw);--reserve:135px}
+}
+@media(max-height:510px){
+  #guideStack{--reserve:79px;width:clamp(162px,min(30vw,60vh),258px);gap:7px}
+  #summary{padding:8px 11px;gap:9px}
+  #summary strong{font-size:14px;letter-spacing:.06em}
+  #roomCode{font-size:13px;padding-right:9px}
+  #description{padding-top:8px;margin-inline:12px;font-size:12px}
+  #sectionLabel{font-size:11px;margin:0;padding-left:12px}
+}
+/* Keep the map and room notes clear of the touch stick in both views. */
+@media(pointer:coarse),(any-pointer:coarse){
+  #guideStack{--reserve:200px}
+  @media(max-height:510px){
+    #guideStack{--reserve:150px}
+  }
+}
+@media(max-height:510px) and (max-width:580px){
+  #modes span{display:none}
+  #paint{font-size:0;gap:0}
+  #right{bottom:57px}
+}
+@media(max-height:510px) and (max-width:465px){
+  #guideStack{--offset:52px}
+}
+@media(max-width:559px){
+  #mapToggle[aria-expanded=true]{aspect-ratio:320/182;width:min(calc(100vw - 24px),calc(168vh - 32px))}
 }

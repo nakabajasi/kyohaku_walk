@@ -1,17 +1,21 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>平成知新館 ｜ 京都国立博物館　建築ビューア V3.9.05</title>
-<link rel="stylesheet" href="style.css">
+<title>平成知新館 ｜ 京都国立博物館　建築ビューア V3.9.07</title>
+<link rel="stylesheet" href="style.css?v=3.9.07">
 </head><body>
 <canvas id="museum" tabindex="0" aria-keyshortcuts="Space" aria-label="平成知新館の3Dビュー"></canvas>
 <section id="loading"><h1>平成知新館</h1><div id="track"><i></i></div><output role="status">館内を読み込み中</output><button hidden id="reload">再読み込み</button></section>
 <div id="ui" hidden>
+<div id="mapShade" hidden aria-hidden="true"></div>
+<div id="guideStack">
+<button id="mapToggle" type="button" aria-label="フロアマップを拡大" aria-expanded="false" aria-keyshortcuts="M" title="フロアマップを拡大（M）"></button>
 <section id="roomGuide" aria-label="展示案内" hidden>
 <button id="summary" aria-controls="description" aria-expanded="true" title="解説文を開く・閉じる">
 <span id="roomCode"></span><strong id="roomName"></strong><span data-icon="up"></span></button>
 <div id="sectionLabel" hidden></div><p id="description" aria-live="polite"></p>
 </section>
+</div>
 <header>
 <div id="modes" role="group" aria-label="視点モード">
   <button id="eyeMode" title="一人称に切替 (V)" aria-pressed="false"><span data-icon="person"></span>一人称</button>
@@ -28,6 +32,7 @@
 <div class="subrow"><span>Three.js r169 · WebGL 2</span><button id="defaults">初期値に戻す</button></div></aside>
 <aside id="instructions" hidden><div class="head"><h2>操作方法</h2><button class="close" data-icon="close" aria-label="閉じる"></button></div>
 <dl>
+<dt>M</dt><dd>フロアマップを拡大 / 縮小</dd>
 <dt>V</dt><dd>一人称 / ロボット</dd>
 <dt>C</dt><dd>ロボットの色を選ぶ</dd>
 <dt>F</dt><dd>ロボットの正面 / 背後</dd>
@@ -45,11 +50,11 @@
 <p>ロボットは画面の奥に向かって W で進みます。ドラッグで周囲を見回せます。移動中に Shift を押すと走り、離すと歩きに戻ります。</p>
 <p>ジャンプ中も W・A・S・D で着地点を調整できます。W と D などを同時に押すと斜めに進みます。</p>
 <p>右上の「色」または C で、ロボットの外装を16色から選べます。</p>
-<p>タッチ画面では左下のスティックで移動します。指を円の外まで動かすと「走行」に切り替わります。右下の上矢印でジャンプできます。</p>
+<p>タッチ画面では、一人称でもロボットでも左下のスティックで移動できます。円の外まで指を動かすと走り、指を離すと止まります。右手で画面をドラッグすると、歩きながら周囲を見回せます。右下の上矢印でジャンプできます。</p>
 <p>ショップの台やベンチの手前で、台や座面の方向の移動キーと Space を短く押すと上に乗れます。講堂のステージには正面から歩いても上がれます。</p>
 <p>吹き抜けや踊り場の柵に沿ってカメラを向け、柵が左なら A ＋ Space、右なら D ＋ Space で横跳びできます。進路が空いていて着地できる区間で使えます。</p>
 <p>右上の設定で一人称の視野幅、明るさ、移動速度を調整できます。壁や展示ケースを避け、通路に沿って歩きます。階段はそのまま上り下りできます。R で選択中の視点に戻れます。</p>
-<p>移動すると画面下の現在地が変わります。解説がある場所では、左上の見出しで本文を開閉できます。</p>
+<p>左上の地図は北が上です。赤い点が現在地、矢印がカメラの向きです。地図を押すか M キーで拡大・縮小できます。展示解説は地図の下の見出しから開閉できます。</p>
 <p class="source">出典　京都国立博物館『平成知新館 展示案内』<br>2026年3月版</p>
 </aside>
 <aside id="places" hidden><div class="head"><h2>視点を選ぶ</h2><button class="close" data-icon="close" aria-label="閉じる"></button></div>
@@ -61,4 +66,4 @@
 </footer>
 </div>
 <button hidden id="show" data-icon="eye" aria-label="操作パネルを表示"></button>
-<script type="module" src="viewer.js"></script></body></html>
+<script type="module" src="viewer.js?v=3.9.07"></script></body></html>
