@@ -1,5 +1,5 @@
 import {locate,levelName} from './guide.js';
-import {createFloorMap} from './floor-map.js';
+import {createFloorMap} from './floor-map.js?v=3.9.08';
 import {makePilot} from './pilot.js';
 import {shellPalette} from './robot.js';
 import {build,waitPaint} from './render.js';
@@ -41,6 +41,7 @@ function releaseStick(){
   $('knob').style.transform='';
 }
 const floorMap=createFloorMap($('mapToggle'),$('mapShade'));
+let mapVisible=true;
 const START_VIEW=2; // 1F entrance hall, numbered independently of the initial view.
 let views,engine,pilot,index=START_VIEW-1,drag=null,dirty=true,lastTime=null,zoom=1;
 const progress=(msg,p)=>{document.querySelector('#loading output').textContent=msg;document.querySelector('#track i').style.width=p+'%'};
@@ -146,15 +147,29 @@ function setMode(third){
 function requestJump(){
   if(engine.walk.jump()){captureDirection();airX=airZ=0;dirty=true}
 }
+function refreshMap(){
+  // The enlarged map can be viewed temporarily while the corner map is off.
+  $('mapToggle').hidden=!mapVisible&&!floorMap.wide;
+  updateGuide();
+}
 function showMap(large){
   if(large){
     panels();releaseStick();drag=null;
     $('ui').hidden=false;$('show').hidden=true;
   }
-  floorMap.expand(large);updateGuide();
+  floorMap.expand(large);refreshMap();
   canvas.focus({preventScroll:true});
 }
 function controls(){
+  const mapSwitch=$('mapVisibility');
+  mapSwitch.onclick=()=>{
+    panels();
+    mapVisible=!mapVisible;
+    mapSwitch.setAttribute('aria-checked',String(mapVisible));
+    mapSwitch.title=mapVisible?'地図を隠す':'地図を表示';
+    refreshMap();
+    if(!mapSwitch.matches(':focus-visible'))canvas.focus({preventScroll:true});
+  };
   $('mapToggle').onclick=()=>showMap(!floorMap.wide);
   $('mapShade').onclick=()=>showMap(false);
   if(innerHeight<=510){

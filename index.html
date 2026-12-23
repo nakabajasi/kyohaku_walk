@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>平成知新館 ｜ 京都国立博物館　建築ビューア V3.9.07</title>
-<link rel="stylesheet" href="style.css?v=3.9.07">
+<title>平成知新館 ｜ 京都国立博物館　建築ビューア V3.9.08</title>
+<link rel="stylesheet" href="style.css?v=3.9.08">
 </head><body>
 <canvas id="museum" tabindex="0" aria-keyshortcuts="Space" aria-label="平成知新館の3Dビュー"></canvas>
 <section id="loading"><h1>平成知新館</h1><div id="track"><i></i></div><output role="status">館内を読み込み中</output><button hidden id="reload">再読み込み</button></section>
@@ -21,7 +21,9 @@
   <button id="eyeMode" title="一人称に切替 (V)" aria-pressed="false"><span data-icon="person"></span>一人称</button>
   <button id="robotMode" title="ロボットを操作 (V)" aria-pressed="true"><span data-icon="robot"></span>ロボット</button>
 </div>
-<nav><button id="paint" aria-controls="colors" aria-expanded="false" aria-keyshortcuts="C" aria-label="ロボットの色"><span id="swatch"></span>色</button><button id="settings" title="表示と移動の設定" aria-label="表示と移動の設定" data-icon="sliders"></button><button id="help" title="操作方法" aria-label="操作方法" data-icon="help"></button><button id="full" title="全画面" aria-label="全画面" data-icon="full"></button></nav></header>
+<nav>
+<button id="mapVisibility" type="button" role="switch" aria-checked="true" aria-label="地図の表示" aria-controls="mapToggle" title="地図を隠す">地図<span aria-hidden="true"></span></button>
+<button id="paint" aria-controls="colors" aria-expanded="false" aria-keyshortcuts="C" aria-label="ロボットの色"><span id="swatch"></span>色</button><button id="settings" title="表示と移動の設定" aria-label="表示と移動の設定" data-icon="sliders"></button><button id="help" title="操作方法" aria-label="操作方法" data-icon="help"></button><button id="full" title="全画面" aria-label="全画面" data-icon="full"></button></nav></header>
 <aside id="colors" aria-labelledby="colorTitle" hidden>
 <div class="head"><h2 id="colorTitle">ロボットの色</h2><output id="colorName" aria-live="polite"></output><button class="close" data-icon="close" aria-label="閉じる"></button></div>
 <div id="swatches" role="group" aria-label="外装色を選択"></div>
@@ -54,7 +56,7 @@
 <p>ショップの台やベンチの手前で、台や座面の方向の移動キーと Space を短く押すと上に乗れます。講堂のステージには正面から歩いても上がれます。</p>
 <p>吹き抜けや踊り場の柵に沿ってカメラを向け、柵が左なら A ＋ Space、右なら D ＋ Space で横跳びできます。進路が空いていて着地できる区間で使えます。</p>
 <p>右上の設定で一人称の視野幅、明るさ、移動速度を調整できます。壁や展示ケースを避け、通路に沿って歩きます。階段はそのまま上り下りできます。R で選択中の視点に戻れます。</p>
-<p>左上の地図は北が上です。赤い点が現在地、矢印がカメラの向きです。地図を押すか M キーで拡大・縮小できます。展示解説は地図の下の見出しから開閉できます。</p>
+<p>画面上端の「地図」スイッチで、左上の地図だけを表示・非表示にできます。地図は北が上です。赤い丸が現在地、扇形がカメラの向きです。地図を押すか M キーで拡大・縮小できます。地図を隠していても M キーで一時的に拡大表示できます。展示解説は見出しから開閉できます。</p>
 <p class="source">出典　京都国立博物館『平成知新館 展示案内』<br>2026年3月版</p>
 </aside>
 <aside id="places" hidden><div class="head"><h2>視点を選ぶ</h2><button class="close" data-icon="close" aria-label="閉じる"></button></div>
@@ -66,4 +68,4 @@
 </footer>
 </div>
 <button hidden id="show" data-icon="eye" aria-label="操作パネルを表示"></button>
-<script type="module" src="viewer.js?v=3.9.07"></script></body></html>
+<script type="module" src="viewer.js?v=3.9.08"></script></body></html>

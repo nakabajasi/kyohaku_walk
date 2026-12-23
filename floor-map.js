@@ -71,18 +71,21 @@ function frame(key,wide){
 function label(x,y,title,size,color,weight=500){
   return `<text x="${num(x)}" y="${num(y+size*.34)}" text-anchor="middle" fill="${color}" font-size="${size}" font-weight="${weight}">${title}</text>`;
 }
+// The live marker and both legends share the same dot and field of view.
+const positionSymbol=`<path d="M0 0L-10 -15Q0 -21 10 -15Z" fill="#ce402b" fill-opacity=".36"/>
+  <circle r="5.6" stroke="white" stroke-width="2" fill="#d2381f"/>`;
 function legend(key){
   if(key==='BF')return `<g transform="translate(0 400)">
     <path stroke="#ded9cf" d="M22 -22H778"/>
-    <circle cx="202" r="6" fill="#ce402b"/><path d="M211 0l-5 -4v8Z" fill="#ce402b"/>
-    ${label(272,0,'現在地・視線',14,ink)}
+    <g transform="translate(202 0) rotate(45)">${positionSymbol}</g>
+    ${label(272,0,'現在地・視野',14,ink)}
     ${box(365,-7,383,7,gallery)}${label(414,0,'講堂',14,ink)}
     <g transform="translate(501 -6) scale(4)">${stairs([0,0,5,3])}</g>${label(571,0,'1階へ',14,ink)}
   </g>`;
   return `<g transform="translate(0 400)">
     <path stroke="#ded9cf" d="M22 -22H778"/>
-    <circle cx="137" r="6" fill="#ce402b"/><path d="M146 0l-5 -4v8Z" fill="#ce402b"/>
-    ${label(207,0,'現在地・視線',14,ink)}
+    <g transform="translate(137 0) rotate(45)">${positionSymbol}</g>
+    ${label(207,0,'現在地・視野',14,ink)}
     ${box(288,-7,306,7,gallery)}${label(341,0,'展示室',14,ink)}
     ${box(405,-7,423,7,facility)}${label(454,0,'施設',14,ink)}
     <g transform="translate(510 -6) scale(4)">${stairs([0,0,5,3])}</g>${label(561,0,'階段',14,ink)}
@@ -123,12 +126,7 @@ function artwork(key,wide,expanded,labelsAt){
       <path d="${p.floor}" stroke="#7e7669" fill="none" stroke-width="${sw}" stroke-linejoin="round"/>
     </g>
     ${labels}${wide?legend(key):''}
-    <g id="mapMarker"><g transform="scale(${wide?1.36:1})">
-      <circle r="10" fill="#d63b24" fill-opacity=".16"/>
-      <path d="M0 0L-10 -15Q0 -21 10 -15Z" fill="#ce402b" fill-opacity=".2"/>
-      <path d="M0 -14L5 -5 0 -6.4 -5 -5Z" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" fill="#b02715"/>
-      <circle r="5.6" stroke="white" stroke-width="2" fill="#d2381f"/>
-    </g></g>
+    <g id="mapMarker"><g transform="scale(${wide?1.36:1})">${positionSymbol}</g></g>
   </svg>`;
 }
 
@@ -138,6 +136,7 @@ export function createFloorMap(button,shade){
   let wide=false,key='',place='',prev='',marker,name,layout,detailed;
   const labels=[];
   function update(p,yaw,height,area){
+    if(button.hidden)return;
     const next=levelName(height);
     const detail=wide&&innerWidth>=560;
     if(next!==key||detail!==detailed){
